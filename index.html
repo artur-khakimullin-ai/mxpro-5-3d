@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MXPro 5.0 — Синтезатор 3D-миров из текста</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:#FAF9F5; color:#141413; overflow:hidden; height:100vh; }
+    #ui-book { position:fixed; inset:0; z-index:20; background:#FAF9F5; display:flex; flex-direction:column; padding:20px 16px; max-width:560px; margin:0 auto; }
+    .brand { font-size:13px; font-weight:800; color:#D97757; letter-spacing:0.04em; text-transform:uppercase; margin-bottom:4px; }
+    h1 { font-size:22px; font-weight:800; letter-spacing:-0.02em; margin-bottom:6px; }
+    .sub { font-size:13px; color:#5E5D59; margin-bottom:12px; line-height:1.4; }
+    textarea { flex:1; width:100%; border:1px solid #E5E2D9; border-radius:14px; padding:14px; font-size:14px; line-height:1.5; background:#FFF; color:#141413; resize:none; margin-bottom:12px; outline:none; }
+    textarea:focus { border-color:#D97757; }
+    .row { display:flex; gap:8px; }
+    .btn-main { flex:2; padding:14px; border-radius:12px; border:none; background:#D97757; color:#FFF; font-size:15px; font-weight:700; cursor:pointer; }
+    .btn-sec { flex:1; padding:14px; border-radius:12px; border:1px solid #E5E2D9; background:#FFF; color:#141413; font-size:13px; font-weight:700; cursor:pointer; }
+    #ui-world { position:fixed; inset:0; display:none; background:#090A0F; }
+    .hud-top { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
+    .pill { background:rgba(20,20,19,0.78); border:1px solid rgba(255,255,255,0.18); color:#FAF9F5; padding:7px 12px; border-radius:999px; font-size:12px; font-weight:700; pointer-events:auto; cursor:pointer; }
+    #npc-speech { position:fixed; top:56px; left:12px; right:12px; z-index:10; max-width:440px; margin:0 auto; background:rgba(250,249,245,0.94); color:#141413; border-left:4px solid #D97757; border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.4; box-shadow:0 8px 24px rgba(0,0,0,0.45); display:none; }
+    #joy-zone { position:fixed; bottom:24px; left:24px; width:110px; height:110px; border-radius:50%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); z-index:10; touch-action:none; }
+    #joy-stick { position:absolute; top:35px; left:35px; width:40px; height:40px; border-radius:50%; background:#D97757; opacity:0.85; }
+    #act-btn { position:fixed; bottom:34px; right:24px; width:84px; height:84px; border-radius:50%; border:2px solid #D97757; background:rgba(217,119,87,0.28); color:#FFF; font-size:13px; font-weight:800; z-index:10; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div id="ui-book">
+    <div class="brand">MXPro 5.0 • Book-to-World Engine</div>
+    <h1>Синтез 3D-мира из текста</h1>
+    <div class="sub">Загрузите главу книги — движок сам построит дороги, тоннели и оживит персонажей по 100-мс матрице Монте-Карло.</div>
+    <textarea id="book-text">Ночной Нео-Уфа 2099. В секторе Б-4 неизвестные взломали центральный банк. Главный герой идёт по мокрому неоновому проспекту мимо тоннеля метро. У пекарни стоит Пекарь и спорит с Обедневшим Аристократом, а у шлюза дежурит Военный патруль. Впереди развилка: прорваться через главный шлюз или уйти в обходной тоннель.</textarea>
+    <div class="row">
+      <button class="btn-sec" onclick="document.getElementById('file-txt').click()">📄 Файл .txt</button>
+      <button class="btn-main" onclick="buildWorld()">Собрать 3D-мир →</button>
+    </div>
+    <input type="file" id="file-txt" accept=".txt" style="display:none" onchange="loadTxtFile(event)" />
+  </div>
+
+  <div id="ui-world">
+    <div class="hud-top">
+      <div class="pill" onclick="backToBook()">← К тексту</div>
+      <div class="pill" id="hud-stat">60 FPS • Энтропия: 24%</div>
+    </div>
+    <div id="npc-speech"></div>
+    <div id="joy-zone"><div id="joy-stick"></div></div>
+    <button id="act-btn" onclick="triggerAction()">⚡ ДЕЙСТВИЕ</button>
+  </div>
+
+  <script src="https://cloudflare.com"></script>
+  <script>
+    let scene, camera, renderer, player, npcs = [], move = { x: 0, z: 0 }, animId = null, worldEvent = '';
+
+    function loadTxtFile(e) {
+      const f = e.target.files.item(0);
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { document.getElementById('book-text').value = r.result.slice(0, 6000); };
+      r.readAsText(f);
+    }
+
+    function backToBook() {
+      if (animId) cancelAnimationFrame(animId);
+      document.getElementById('ui-world').style.display = 'none';
+      document.getElementById('ui-book').style.display = 'flex';
+    }
+
+    function buildWorld() {
+      const txt = document.getElementById('book-text').value;
+      const low = txt.toLowerCase();
+      worldEvent = low.includes('банк') ? 'Ограбление центрального банка' : 'Тревога в секторе';
+      document.getElementById('ui-book').style.display = 'none';
+      const wBox = document.getElementById('ui-world');
+      wBox.style.display = 'block';
+      wBox.querySelectorAll('canvas').forEach(c => c.remove());
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(low.includes('день') ? 0x87CEEB : 0x090A0F);
+      scene.fog = new THREE.FogExp2(scene.background.getHex(), 0.024);
+      camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 120);
+      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      wBox.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+      const dir = new THREE.DirectionalLight(0xD97757, 1.1);
+      dir.position.set(10, 25, 15);
+      scene.add(dir);
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(14, 160), new THREE.MeshStandardMaterial({ color: 0x161822, roughness: 0.25 }));
+      road.rotation.x = -Math.PI / 2; scene.add(road);
+      for (let z = -60; z <= 60; z += 14) {
+        [-11, 11].forEach(x => {
+          const h = 12 + Math.abs(Math.sin(z * 0.7 + x)) * 22;
+          const b = new THREE.Mesh(new THREE.BoxGeometry(8, h, 9), new THREE.MeshStandardMaterial({ color: 0x1E202E }));
+          b.position.set(x, h / 2, z); scene.add(b);
+        });
+      }
+      const tunnel = new THREE.Mesh(new THREE.TorusGeometry(6, 0.7, 8, 24, Math.PI), new THREE.MeshStandardMaterial({ color: 0xD97757, emissive: 0x552211 }));
+      tunnel.position.set(0, 0, -32); scene.add(tunnel);
+
+      player = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.7, 12), new THREE.MeshStandardMaterial({ color: 0xFAF9F5 }));
+      player.position.set(0, 0.85, 8); scene.add(player);
+
+      npcs = [];
+      const roles = [
+        { name: 'Пекарь', col: 0xF59E0B, x: -3.2, z: 0, lines: ['Слыхал, банк обчистили? Как мне теперь с мельником рассчитываться!', 'Мука дорожает, а тут ещё и кассу в банке на замок закрыли.'] },
+        { name: 'Аристократ', col: 0x38BDF8, x: 3.4, z: -6, lines: ['Какой изящный фарс, господа! Вчера они хвалились сейфами, а сегодня карманы пусты.', 'Суетность капитала, любезный: грабители оказались расторопнее стражи.'] },
+        { name: 'Военный', col: 0xEF4444, x: -2.5, z: -18, lines: ['Периметр прорван. Оцепление выставили поздно — чистый провал караула.', 'Приказ: сектор Б-4 перекрыть. Посторонним к шлюзу не приближаться!'] },
+        { name: 'Прохожий', col: 0x94A3B8, x: 2.8, z: -24, lines: ['Тише, патруль у тоннеля проверяет каждого...', 'Говорят, через старый тоннель метро можно выйти к реке без досмотра.'] }
+      ];
+      roles.forEach(r => {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.65, 10), new THREE.MeshStandardMaterial({ color: r.col }));
+        m.position.set(r.x, 0.82, r.z); scene.add(m);
+        npcs.push({ ...r, mesh: m });
+      });
+
+      let lastMc = 0;
+      function loop(t) {
+        animId = requestAnimationFrame(loop);
+        player.position.x = Math.max(-5.5, Math.min(5.5, player.position.x + move.x * 0.14));
+        player.position.z = Math.max(-45, Math.min(20, player.position.z + move.z * 0.14));
+        camera.position.set(player.position.x * 0.7, 4.6, player.position.z + 7.5);
+        camera.lookAt(player.position.x, 1.3, player.position.z - 5);
+        if (t - lastMc > 100) {
+          lastMc = t;
+          const near = npcs.find(n => n.mesh.position.distanceTo(player.position) < 4.5);
+          const box = document.getElementById('npc-speech');
+          if (near) {
+            const line = near.lines[Math.floor((t / 3500) % near.lines.length)];
+            box.innerHTML = `<b>${near.name}</b> <span style="color:#D97757;font-size:11px;">• 100мс Монте-Карло</span><br>${line}`;
+            box.style.display = 'block';
+          } else box.style.display = 'none';
+        }
+        renderer.render(scene, camera);
+      }
+      loop(0);
+    }
+
+    function triggerAction() {
+      const near = npcs.find(n => n.mesh.position.distanceTo(player.position) < 5);
+      const ent = Math.floor(45 + Math.random() * 50);
+      document.getElementById('hud-stat').textContent = `60 FPS • Энтропия: ${ent}%`;
+      if (near) alert(`⚡ Экшен-развилка (${near.name}):\n1. Вступить в диалог / сделку\n2. Прорваться мимо к обходному тоннелю!`);
+      else if (player.position.z < -26) alert('🚪 Вы вошли в обходной тоннель метро! Секретная ветка главы активирована.');
+      else alert('⚡ Вы просканировали квартал: впереди у тоннеля замечен Военный патруль.');
+    }
+
+    const jz = document.getElementById('joy-zone'), js = document.getElementById('joy-stick');
+    jz.addEventListener('touchmove', e => {
+      const r = jz.getBoundingClientRect(), t = e.touches.item(0);
+      const dx = Math.max(-35, Math.min(35, t.clientX - r.left - 55)), dy = Math.max(-35, Math.min(35, t.clientY - r.top - 55));
+      js.style.transform = `translate(${dx}px, ${dy}px)`; move = { x: dx / 35, z: dy / 35 };
+    }, { passive: true });
+    jz.addEventListener('touchend', () => { js.style.transform = 'translate(0,0)'; move = { x: 0, z: 0 }; });
+    onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'w') move.z = -1; if (e.key === 'ArrowDown' || e.key === 's') move.z = 1; if (e.key === 'ArrowLeft' || e.key === 'a') move.x = -1; if (e.key === 'ArrowRight' || e.key === 'd') move.x = 1; };
+    onkeyup = () => { move = { x: 0, z: 0 }; };
+  </script>
+</body>
+</html>

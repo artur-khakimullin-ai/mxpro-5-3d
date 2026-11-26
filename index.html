@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MXPro 5.0 — Синтезатор 3D-миров из текста</title>
+  <title>MXPro 5.0 — Синтезатор 3D-аниме миров</title>
   <style>
     * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
     body { font-family:system-ui,-apple-system,sans-serif; background:#FAF9F5; color:#141413; overflow:hidden; height:100vh; }
@@ -16,21 +16,21 @@
     .row { display:flex; gap:8px; }
     .btn-main { flex:2; padding:14px; border-radius:12px; border:none; background:#D97757; color:#FFF; font-size:15px; font-weight:700; cursor:pointer; }
     .btn-sec { flex:1; padding:14px; border-radius:12px; border:1px solid #E5E2D9; background:#FFF; color:#141413; font-size:13px; font-weight:700; cursor:pointer; }
-    #ui-world { position:fixed; inset:0; display:none; background:#090A0F; }
+    #ui-world { position:fixed; inset:0; display:none; background:#1E1B4B; }
     .hud-top { position:fixed; top:12px; left:12px; right:12px; z-index:10; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
-    .pill { background:rgba(20,20,19,0.78); border:1px solid rgba(255,255,255,0.18); color:#FAF9F5; padding:7px 12px; border-radius:999px; font-size:12px; font-weight:700; pointer-events:auto; cursor:pointer; }
-    #npc-speech { position:fixed; top:56px; left:12px; right:12px; z-index:10; max-width:440px; margin:0 auto; background:rgba(250,249,245,0.94); color:#141413; border-left:4px solid #D97757; border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.4; box-shadow:0 8px 24px rgba(0,0,0,0.45); display:none; }
-    #joy-zone { position:fixed; bottom:24px; left:24px; width:110px; height:110px; border-radius:50%; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); z-index:10; touch-action:none; }
-    #joy-stick { position:absolute; top:35px; left:35px; width:40px; height:40px; border-radius:50%; background:#D97757; opacity:0.85; }
-    #act-btn { position:fixed; bottom:34px; right:24px; width:84px; height:84px; border-radius:50%; border:2px solid #D97757; background:rgba(217,119,87,0.28); color:#FFF; font-size:13px; font-weight:800; z-index:10; cursor:pointer; }
+    .pill { background:rgba(20,20,19,0.72); border:1px solid rgba(255,255,255,0.25); color:#FAF9F5; padding:7px 12px; border-radius:999px; font-size:12px; font-weight:700; pointer-events:auto; cursor:pointer; }
+    #npc-speech { position:fixed; top:56px; left:12px; right:12px; z-index:10; max-width:440px; margin:0 auto; background:rgba(250,249,245,0.95); color:#141413; border-left:4px solid #D97757; border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.4; box-shadow:0 8px 24px rgba(0,0,0,0.25); display:none; }
+    #joy-zone { position:fixed; bottom:24px; left:24px; width:110px; height:110px; border-radius:50%; background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.45); z-index:10; touch-action:none; }
+    #joy-stick { position:absolute; top:35px; left:35px; width:40px; height:40px; border-radius:50%; background:#D97757; box-shadow:0 2px 8px rgba(0,0,0,0.3); }
+    #act-btn { position:fixed; bottom:34px; right:24px; width:84px; height:84px; border-radius:50%; border:2px solid #FFF; background:#D97757; color:#FFF; font-size:13px; font-weight:800; z-index:10; cursor:pointer; box-shadow:0 4px 16px rgba(217,119,87,0.5); }
   </style>
 </head>
 <body>
   <div id="ui-book">
-    <div class="brand">MXPro 5.0 • Book-to-World Engine</div>
-    <h1>Синтез 3D-мира из текста</h1>
-    <div class="sub">Загрузите главу книги — движок сам построит дороги, тоннели и оживит персонажей по 100-мс матрице Монте-Карло.</div>
-    <textarea id="book-text">Ночной Нео-Уфа 2099. В секторе Б-4 неизвестные взломали центральный банк. Главный герой идёт по мокрому неоновому проспекту мимо тоннеля метро. У пекарни стоит Пекарь и спорит с Обедневшим Аристократом, а у шлюза дежурит Военный патруль. Впереди развилка: прорваться через главный шлюз или уйти в обходной тоннель.</textarea>
+    <div class="brand">MXPro 5.0 • Anime 3D World Engine</div>
+    <h1>Синтез уютного 3D-мира из текста</h1>
+    <div class="sub">Загрузите главу истории — движок построит закатное небо Синкая, облака, улочку и оживит персонажей.</div>
+    <textarea id="book-text">Тёплый летний закат над тихим городком у моря. В воздухе кружатся розовые лепестки сакуры, а по небу плывут золотистые кучевые облака. Главный герой идёт по уютной улочке мимо пекарни и цветущих деревьев к старому каменному тоннелю у холма. У пекарни стоит Пекарь, у фонаря — Мечтательный Художник, а у входа в тоннель дежурит Смотритель станции.</textarea>
     <div class="row">
       <button class="btn-sec" onclick="document.getElementById('file-txt').click()">📄 Файл .txt</button>
       <button class="btn-main" onclick="buildWorld()">Собрать 3D-мир →</button>
@@ -40,115 +40,96 @@
   <div id="ui-world">
     <div class="hud-top">
       <div class="pill" onclick="backToBook()">← К тексту</div>
-      <div class="pill" id="hud-stat">60 FPS • Энтропия: 24%</div>
+      <div class="pill" id="hud-stat">60 FPS • Атмосфера: Закат Синкая</div>
     </div>
     <div id="npc-speech"></div>
     <div id="joy-zone"><div id="joy-stick"></div></div>
     <button id="act-btn" onclick="triggerAction()">⚡ ДЕЙСТВИЕ</button>
   </div>
   <script>
-    let player = { x: 0, z: 8 }, npcs = [], move = { x: 0, z: 0 }, animId = null, isDay = false;
-
-    function loadTxtFile(e) {
-      const f = e.target.files.item(0); if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { document.getElementById('book-text').value = r.result.slice(0, 6000); };
-      r.readAsText(f);
+    let player = { x: 0, z: 8 }, npcs = [], move = { x: 0, z: 0 }, animId = null, isNight = false;
+    function loadTxtFile(e) { const f = e.target.files.item(0); if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('book-text').value = r.result.slice(0, 6000); }; r.readAsText(f); }
+    function backToBook() { if (animId) cancelAnimationFrame(animId); document.getElementById('ui-world').style.display = 'none'; document.getElementById('ui-book').style.display = 'flex'; }
+    function drawAnimeChar(cx, x, y, s, coatCol, hairCol, name, t, phase) {
+      const bob = Math.sin(t * 0.005 + phase) * s * 0.06;
+      cx.fillStyle = 'rgba(20,15,35,0.28)'; cx.beginPath(); cx.ellipse(x, y, s * 0.42, s * 0.14, 0, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = coatCol; cx.beginPath(); cx.roundRect(x - s * 0.28, y - s * 1.15 + bob, s * 0.56, s * 1.1, s * 0.14); cx.fill();
+      cx.strokeStyle = '#1E1B4B'; cx.lineWidth = 2; cx.stroke();
+      cx.fillStyle = '#FDE6D8'; cx.beginPath(); cx.arc(x, y - s * 1.42 + bob, s * 0.27, 0, Math.PI * 2); cx.fill(); cx.stroke();
+      cx.fillStyle = hairCol; cx.beginPath(); cx.arc(x, y - s * 1.48 + bob, s * 0.29, Math.PI * 0.9, Math.PI * 2.1); cx.fill();
+      if (name) { cx.fillStyle = '#FFF'; cx.font = 'bold ' + Math.max(11, Math.min(15, s * 0.34)) + 'px system-ui'; cx.textAlign = 'center'; cx.fillText(name, x, y - s * 1.88 + bob); }
     }
-
-    function backToBook() {
-      if (animId) cancelAnimationFrame(animId);
-      document.getElementById('ui-world').style.display = 'none';
-      document.getElementById('ui-book').style.display = 'flex';
-    }
-
     function buildWorld() {
       const low = document.getElementById('book-text').value.toLowerCase();
-      isDay = low.includes('день');
+      isNight = low.includes('ночь') || low.includes('звезд');
+      document.getElementById('hud-stat').textContent = isNight ? '60 FPS • Ночь Синкая' : '60 FPS • Закат Синкая';
       document.getElementById('ui-book').style.display = 'none';
-      const wBox = document.getElementById('ui-world');
-      wBox.style.display = 'block';
-      wBox.querySelectorAll('canvas').forEach(c => c.remove());
-
-      const cv = document.createElement('canvas');
-      cv.width = innerWidth; cv.height = innerHeight;
-      wBox.appendChild(cv);
+      const wBox = document.getElementById('ui-world'); wBox.style.display = 'block'; wBox.querySelectorAll('canvas').forEach(c => c.remove());
+      const cv = document.createElement('canvas'); cv.width = innerWidth; cv.height = innerHeight; wBox.appendChild(cv);
       const cx = cv.getContext('2d');
-
       player = { x: 0, z: 8 };
+      const clouds = Array.from({ length: 7 }, (_, i) => ({ x: i * 160, y: 55 + (i % 3) * 38, r: 44 + (i % 4) * 14, sp: 0.18 + (i % 3) * 0.08 }));
+      const petals = Array.from({ length: 28 }, (_, i) => ({ x: (i * 97) % innerWidth, y: (i * 53) % innerHeight, sp: 0.6 + (i % 4) * 0.3, ph: i }));
       npcs = [
-        { name: 'Пекарь', col: '#F59E0B', x: -3.2, z: -2, lines: ['Слыхал, банк обчистили? Как мне теперь с мельником рассчитываться!', 'Мука дорожает, а тут ещё и кассу в банке на замок закрыли.'] },
-        { name: 'Аристократ', col: '#38BDF8', x: 3.4, z: -10, lines: ['Какой изящный фарс, господа! Вчера они хвалились сейфами, а сегодня карманы пусты.', 'Суетность капитала, любезный: грабители оказались расторопнее стражи.'] },
-        { name: 'Военный', col: '#EF4444', x: -2.2, z: -20, lines: ['Периметр прорван. Оцепление выставили поздно — чистый провал караула.', 'Приказ: сектор Б-4 перекрыть. Посторонним к шлюзу не приближаться!'] },
-        { name: 'Прохожий', col: '#94A3B8', x: 2.6, z: -26, lines: ['Тише, патруль у тоннеля проверяет каждого...', 'Говорят, через старый тоннель метро можно выйти к реке без досмотра.'] }
+        { name: 'Пекарь', coat: '#F59E0B', hair: '#78350F', x: -3.2, z: -2, lines: ['Свежие булочки с корицей! Запах на всю улочку стоит.', 'На закате море у нашего холма особенно красивое, правда?'] },
+        { name: 'Художник', coat: '#38BDF8', hair: '#1E3A8A', x: 3.3, z: -10, lines: ['Посмотри на эти облака — ни одна краска не передаст такой золотой свет!', 'Говорят, за старым каменным тоннелем начинается дорога к летнему лагерю.'] },
+        { name: 'Смотритель', coat: '#10B981', hair: '#334155', x: -2.0, z: -22, lines: ['Поезд на закатную станцию отправляется через пять минут.', 'Если готов к приключению — проходи через каменную арку тоннеля!'] }
       ];
-
       function proj(wx, wy, wz) {
-        const dz = (player.z - wz) + 5;
-        if (dz <= 0.4) return null;
+        const dz = (player.z - wz) + 5; if (dz <= 0.4) return null;
         const sc = (cv.height * 0.65) / dz;
-        return { x: cv.width / 2 + (wx - player.x) * sc, y: cv.height * 0.52 - (wy - 2.2) * sc, s: sc, dz };
+        return { x: cv.width / 2 + (wx - player.x) * sc, y: cv.height * 0.54 - (wy - 2.2) * sc, s: sc };
       }
       let lastMc = 0;
       function loop(t) {
         animId = requestAnimationFrame(loop);
-        player.x = Math.max(-5, Math.min(5, player.x + move.x * 0.14));
-        player.z = Math.max(-42, Math.min(18, player.z + move.z * 0.14));
-        cx.fillStyle = isDay ? '#7DD3FC' : '#090A0F';
-        cx.fillRect(0, 0, cv.width, cv.height);
-        cx.fillStyle = isDay ? '#334155' : '#131622';
-        cx.fillRect(0, cv.height * 0.52, cv.width, cv.height * 0.48);
-        for (let z = -48; z <= 16; z += 8) {
-          const pL = proj(-7, 0, z), pR = proj(7, 0, z);
+        player.x = Math.max(-4.8, Math.min(4.8, player.x + move.x * 0.13));
+        player.z = Math.max(-36, Math.min(16, player.z + move.z * 0.13));
+        const g = cx.createLinearGradient(0, 0, 0, cv.height * 0.54);
+        if (isNight) { g.addColorStop(0, '#0F172A'); g.addColorStop(0.6, '#312E81'); g.addColorStop(1, '#BE185D'); }
+        else { g.addColorStop(0, '#0284C7'); g.addColorStop(0.55, '#F472B6'); g.addColorStop(1, '#FDE047'); }
+        cx.fillStyle = g; cx.fillRect(0, 0, cv.width, cv.height * 0.54);
+        clouds.forEach(c => {
+          c.x = (c.x + c.sp) % (cv.width + 200);
+          cx.fillStyle = isNight ? 'rgba(199,210,254,0.22)' : 'rgba(255,251,235,0.82)';
+          cx.beginPath(); cx.arc(c.x - 100, c.y, c.r, 0, Math.PI * 2); cx.arc(c.x - 65, c.y - 12, c.r * 0.85, 0, Math.PI * 2); cx.arc(c.x - 35, c.y + 4, c.r * 0.75, 0, Math.PI * 2); cx.fill();
+        });
+        cx.fillStyle = isNight ? '#1E293B' : '#78716C'; cx.fillRect(0, cv.height * 0.54, cv.width, cv.height * 0.46);
+        for (let z = -40; z <= 16; z += 8) {
+          const pL = proj(-6.5, 0, z), pR = proj(6.5, 0, z);
           if (pL && pR) {
-            cx.strokeStyle = 'rgba(217,119,87,0.35)'; cx.lineWidth = 2;
-            cx.beginPath(); cx.moveTo(pL.x, pL.y); cx.lineTo(pR.x, pR.y); cx.stroke();
-            [-10, 10].forEach(bx => {
-              const b = proj(bx, 0, z), h = (14 + Math.abs(Math.sin(z + bx)) * 16) * b.s;
-              cx.fillStyle = isDay ? '#64748B' : '#1B1E2E';
-              cx.fillRect(b.x - b.s * 3.5, b.y - h, b.s * 7, h);
-              cx.strokeStyle = '#D97757'; cx.strokeRect(b.x - b.s * 3.5, b.y - h, b.s * 7, h);
+            cx.strokeStyle = 'rgba(255,255,255,0.35)'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(pL.x, pL.y); cx.lineTo(pR.x, pR.y); cx.stroke();
+            [-9.5, 9.5].forEach(bx => {
+              const b = proj(bx, 0, z), h = (11 + Math.abs(Math.sin(z + bx)) * 9) * b.s;
+              cx.fillStyle = isNight ? '#334155' : '#FFFBEB'; cx.fillRect(b.x - b.s * 3.2, b.y - h, b.s * 6.4, h);
+              cx.fillStyle = '#D97757'; cx.beginPath(); cx.moveTo(b.x - b.s * 3.6, b.y - h); cx.lineTo(b.x, b.y - h - b.s * 2.4); cx.lineTo(b.x + b.s * 3.6, b.y - h); cx.fill();
+              cx.fillStyle = isNight ? '#166534' : '#F472B6'; cx.beginPath(); cx.arc(b.x + (bx < 0 ? b.s * 3.5 : -b.s * 3.5), b.y - b.s * 3.2, b.s * 1.9, 0, Math.PI * 2); cx.fill();
             });
           }
         }
-        const tun = proj(0, 0, -32);
-        if (tun) {
-          cx.strokeStyle = '#D97757'; cx.lineWidth = Math.max(3, tun.s * 0.5);
-          cx.beginPath(); cx.arc(tun.x, tun.y, tun.s * 5, Math.PI, 0); cx.stroke();
-        }
-        npcs.slice().sort((a, b) => a.z - b.z).forEach(n => {
-          const p = proj(n.x, 0, n.z); if (!p) return;
-          cx.fillStyle = n.col; cx.fillRect(p.x - p.s * 0.35, p.y - p.s * 1.7, p.s * 0.7, p.s * 1.7);
-          cx.fillStyle = '#FAF9F5'; cx.font = 'bold ' + Math.max(10, Math.min(15, p.s * 0.35)) + 'px sans-serif';
-          cx.textAlign = 'center'; cx.fillText(n.name, p.x, p.y - p.s * 1.9);
+        const tun = proj(0, 0, -28);
+        if (tun) { cx.strokeStyle = '#57534E'; cx.lineWidth = Math.max(6, tun.s * 0.9); cx.beginPath(); cx.arc(tun.x, tun.y, tun.s * 4.8, Math.PI, 0); cx.stroke(); }
+        npcs.slice().sort((a, b) => a.z - b.z).forEach((n, i) => { const p = proj(n.x, 0, n.z); if (p) drawAnimeChar(cx, p.x, p.y, p.s, n.coat, n.hair, n.name, t, i); });
+        drawAnimeChar(cx, cv.width / 2, cv.height * 0.80, 46, '#FAF9F5', '#1E293B', 'Вы', t, 0);
+        petals.forEach(pt => {
+          pt.y = (pt.y + pt.sp) % cv.height; pt.x += Math.sin(t * 0.002 + pt.ph) * 0.6;
+          cx.fillStyle = isNight ? 'rgba(253,224,71,0.75)' : 'rgba(251,207,232,0.85)'; cx.beginPath(); cx.ellipse(pt.x, pt.y, 4, 2.5, pt.ph, 0, Math.PI * 2); cx.fill();
         });
-        cx.fillStyle = '#FAF9F5'; cx.fillRect(cv.width / 2 - 14, cv.height * 0.78 - 54, 28, 54);
         if (t - lastMc > 100) {
-          lastMc = t;
-          const near = npcs.find(n => Math.hypot(n.x - player.x, n.z - player.z) < 5);
-          const box = document.getElementById('npc-speech');
-          if (near) {
-            box.innerHTML = `<b>${near.name}</b> <span style="color:#D97757;font-size:11px;">• 100мс Монте-Карло</span><br>${near.lines[Math.floor((t / 3500) % near.lines.length)]}`;
-            box.style.display = 'block';
-          } else box.style.display = 'none';
+          lastMc = t; const near = npcs.find(n => Math.hypot(n.x - player.x, n.z - player.z) < 5); const box = document.getElementById('npc-speech');
+          if (near) { box.innerHTML = `<b>${near.name}</b> <span style="color:#D97757;font-size:11px;">• Аниме-сцена</span><br>${near.lines[Math.floor((t / 3500) % near.lines.length)]}`; box.style.display = 'block'; } else box.style.display = 'none';
         }
       }
       loop(0);
     }
     function triggerAction() {
       const near = npcs.find(n => Math.hypot(n.x - player.x, n.z - player.z) < 5);
-      const ent = Math.floor(45 + Math.random() * 50);
-      document.getElementById('hud-stat').textContent = `60 FPS • Энтропия: ${ent}%`;
-      if (near) alert(`⚡ Экшен-развилка (${near.name}):\n1. Вступить в диалог / сделку\n2. Прорваться мимо к обходному тоннелю!`);
-      else if (player.z < -26) alert('🚪 Вы вошли в обходной тоннель метро! Секретная ветка главы активирована.');
-      else alert('⚡ Вы просканировали квартал: впереди у тоннеля замечен Военный патруль.');
+      if (near) alert(`🌸 Диалог (${near.name}):\n«${near.lines[0]}»\n\n1. Продолжить разговор\n2. Пойти дальше к каменному тоннелю`);
+      else if (player.z < -24) alert('🚂 Вы прошли через каменный тоннель к закатному морю! Новая глава открыта.');
+      else alert('🌸 Тёплый ветер с моря качает ветви сакуры. Впереди у тоннеля ждёт Смотритель.');
     }
     const jz = document.getElementById('joy-zone'), js = document.getElementById('joy-stick');
-    jz.addEventListener('touchmove', e => {
-      const r = jz.getBoundingClientRect(), t = e.touches.item(0);
-      const dx = Math.max(-35, Math.min(35, t.clientX - r.left - 55)), dy = Math.max(-35, Math.min(35, t.clientY - r.top - 55));
-      js.style.transform = `translate(${dx}px, ${dy}px)`; move = { x: dx / 35, z: dy / 35 };
-    }, { passive: true });
+    jz.addEventListener('touchmove', e => { const r = jz.getBoundingClientRect(), t = e.touches.item(0); const dx = Math.max(-35, Math.min(35, t.clientX - r.left - 55)), dy = Math.max(-35, Math.min(35, t.clientY - r.top - 55)); js.style.transform = `translate(${dx}px, ${dy}px)`; move = { x: dx / 35, z: dy / 35 }; }, { passive: true });
     jz.addEventListener('touchend', () => { js.style.transform = 'translate(0,0)'; move = { x: 0, z: 0 }; });
     onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'w') move.z = -1; if (e.key === 'ArrowDown' || e.key === 's') move.z = 1; if (e.key === 'ArrowLeft' || e.key === 'a') move.x = -1; if (e.key === 'ArrowRight' || e.key === 'd') move.x = 1; };
     onkeyup = () => { move = { x: 0, z: 0 }; };

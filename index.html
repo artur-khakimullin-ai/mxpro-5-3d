@@ -37,7 +37,6 @@
     </div>
     <input type="file" id="file-txt" accept=".txt" style="display:none" onchange="loadTxtFile(event)" />
   </div>
-
   <div id="ui-world">
     <div class="hud-top">
       <div class="pill" onclick="backToBook()">← К тексту</div>
@@ -47,8 +46,7 @@
     <div id="joy-zone"><div id="joy-stick"></div></div>
     <button id="act-btn" onclick="triggerAction()">⚡ ДЕЙСТВИЕ</button>
   </div>
-
-<script>
+  <script>
     let player = { x: 0, z: 8 }, npcs = [], move = { x: 0, z: 0 }, animId = null, isDay = false;
 
     function loadTxtFile(e) {
@@ -91,18 +89,15 @@
         const sc = (cv.height * 0.65) / dz;
         return { x: cv.width / 2 + (wx - player.x) * sc, y: cv.height * 0.52 - (wy - 2.2) * sc, s: sc, dz };
       }
-
       let lastMc = 0;
       function loop(t) {
         animId = requestAnimationFrame(loop);
         player.x = Math.max(-5, Math.min(5, player.x + move.x * 0.14));
         player.z = Math.max(-42, Math.min(18, player.z + move.z * 0.14));
-
         cx.fillStyle = isDay ? '#7DD3FC' : '#090A0F';
         cx.fillRect(0, 0, cv.width, cv.height);
         cx.fillStyle = isDay ? '#334155' : '#131622';
         cx.fillRect(0, cv.height * 0.52, cv.width, cv.height * 0.48);
-
         for (let z = -48; z <= 16; z += 8) {
           const pL = proj(-7, 0, z), pR = proj(7, 0, z);
           if (pL && pR) {
@@ -128,7 +123,6 @@
           cx.textAlign = 'center'; cx.fillText(n.name, p.x, p.y - p.s * 1.9);
         });
         cx.fillStyle = '#FAF9F5'; cx.fillRect(cv.width / 2 - 14, cv.height * 0.78 - 54, 28, 54);
-
         if (t - lastMc > 100) {
           lastMc = t;
           const near = npcs.find(n => Math.hypot(n.x - player.x, n.z - player.z) < 5);
@@ -141,18 +135,14 @@
       }
       loop(0);
     }
-
-    }
-
     function triggerAction() {
-      const near = npcs.find(n => n.mesh.position.distanceTo(player.position) < 5);
+      const near = npcs.find(n => Math.hypot(n.x - player.x, n.z - player.z) < 5);
       const ent = Math.floor(45 + Math.random() * 50);
       document.getElementById('hud-stat').textContent = `60 FPS • Энтропия: ${ent}%`;
       if (near) alert(`⚡ Экшен-развилка (${near.name}):\n1. Вступить в диалог / сделку\n2. Прорваться мимо к обходному тоннелю!`);
-      else if (player.position.z < -26) alert('🚪 Вы вошли в обходной тоннель метро! Секретная ветка главы активирована.');
+      else if (player.z < -26) alert('🚪 Вы вошли в обходной тоннель метро! Секретная ветка главы активирована.');
       else alert('⚡ Вы просканировали квартал: впереди у тоннеля замечен Военный патруль.');
     }
-
     const jz = document.getElementById('joy-zone'), js = document.getElementById('joy-stick');
     jz.addEventListener('touchmove', e => {
       const r = jz.getBoundingClientRect(), t = e.touches.item(0);

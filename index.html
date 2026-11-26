@@ -48,8 +48,10 @@
     <button id="act-btn" onclick="triggerAction()">⚡ ДЕЙСТВИЕ</button>
   </div>
 
-  <script src="https://cloudflare.com"></script>
+  <script src="https://jsdelivr.net"></script>
   <script>
+    window.onerror = (msg, src, line) => alert('Ошибка кода (строка ' + line + '): ' + msg);
+
     let scene, camera, renderer, player, npcs = [], move = { x: 0, z: 0 }, animId = null, worldEvent = '';
 
     function loadTxtFile(e) {

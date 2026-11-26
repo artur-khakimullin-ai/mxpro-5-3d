@@ -48,9 +48,25 @@
     <button id="act-btn" onclick="triggerAction()">⚡ ДЕЙСТВИЕ</button>
   </div>
 
-  <script src="https://jsdelivr.net"></script>
   <script>
-    window.onerror = (msg, src, line) => alert('Ошибка кода (строка ' + line + '): ' + msg);
+    (function load3D() {
+      const mirrors = [
+        'https://unpkg.com',
+        'https://baomitu.com',
+        'https://staticfile.org',
+        'https://cloudflare.com'
+      ];
+      let idx = 0;
+      function next() {
+        if (window.THREE || idx >= mirrors.length) return;
+        const s = document.createElement('script');
+        s.src = mirrors.at(idx++);
+        s.onerror = next;
+        document.head.appendChild(s);
+      }
+      next();
+    })();
+
 
     let scene, camera, renderer, player, npcs = [], move = { x: 0, z: 0 }, animId = null, worldEvent = '';
 

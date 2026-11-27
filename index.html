@@ -56,8 +56,7 @@
     <input type="file" id="file-txt" accept=".txt" style="display:none" onchange="loadTxtFile(event)" />
   </div>
 
-    <input type="file" id="file-txt" accept=".txt" style="display:none" onchange="loadTxtFile(event)" />
-  </div>
+
   <div id="ui-world">
     <div class="hud-top">
       <div class="pill" onclick="backToBook()">← К тексту</div>
@@ -136,8 +135,9 @@
       isNight = biome === 'cyber';
       const labels = { sunset: 'Закат Синкая', winter: 'Зимний лес', cyber: 'Ночной неон' };
       document.getElementById('hud-stat').textContent = `60 FPS • ${labels[biome]}`;
+      document.getElementById('ui-book').style.display = 'none';
+      const wBox = document.getElementById('ui-world'); wBox.style.display = 'block';
 
-      const wBox = document.getElementById('ui-world'); wBox.style.display = 'block'; wBox.querySelectorAll('canvas').forEach(c => c.remove());
       const cv = document.createElement('canvas'); cv.width = innerWidth; cv.height = innerHeight; wBox.appendChild(cv);
       const cx = cv.getContext('2d');
       player = { x: 0, z: 8 };

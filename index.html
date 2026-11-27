@@ -268,27 +268,43 @@
       });
       document.getElementById('vn-modal').style.display = 'flex';
     }
-    function enterSeaLocation() {
-      player = { x: 0, z: 10 };
-      document.getElementById('hud-stat').textContent = '60 FPS • Локация 2: Берег моря';
-      npcs = [{ name: 'Хранитель маяка', spr: 'npc2', coat: '#38BDF8', hair: '#1E3A8A', x: 0, z: -8, lines: ['Ты прошёл сквозь старый тоннель! Посмотри, как солнце садится прямо в океан.', 'Здесь начинается вторая глава твоей истории.'] }];
+    let curLoc = 'street', INV = [];
+    const WORLD_MAP = {
+      street: { title: 'Главная улочка', exitHint: 'Слева дверь в Пекарню, справа вход в Переулок, впереди Тоннель к морю.', npcs: [] },
+      bakery: { title: 'Уютная пекарня', exitHint: 'Внутри пахнет свежей выпечкой. У прилавка стоит Хозяин пекарни.', npcs: [{ name: 'Хозяин пекарни', spr: 'npc1', coat: '#D97757', hair: '#78350F', x: 0, z: -6, item: 'Тёплая булочка', lines: ['Добро пожаловать в пекарню! Возьми тёплую булочку в дорогу.', 'Загляни в тихий переулок за углом — там часто находят старинные ключи.'] }] },
+      alley: { title: 'Тихий переулок', exitHint: 'Узкий проход между домами. У корней старого дерева блестит предмет.', npcs: [{ name: 'Таинственный незнакомец', spr: 'npc2', coat: '#334155', hair: '#0F172A', x: 1.5, z: -10, item: 'Старинный ключ', lines: ['Не каждый сворачивает в этот переулок... Возьми этот ключ, он от ворот маяка.', 'Отнеси его Хранителю маяка на берегу моря за тоннелем.'] }] },
+      sea: { title: 'Берег моря у маяка', exitHint: 'Солнце садится в океан, волны бьются о каменный пирс.', npcs: [{ name: 'Хранитель маяка', spr: 'npc2', coat: '#0284C7', hair: '#1E3A8A', x: 0, z: -8, lines: ['Ты прошёл сквозь тоннель! У тебя случайно нет старинного ключа от башни?', 'С этим ключом мы зажжём маяк и откроем следующую главу!'] }] }
+    };
+    function updHud() {
+      const bag = INV.length ? ` • Сумка: ${INV.join(', ')}` : '';
+      document.getElementById('hud-stat').textContent = `${WORLD_MAP[curLoc].title}${bag}`;
+    }
+    function goLoc(id) {
+      if (id === 'street' && WORLD_MAP.street.savedNpcs) npcs = WORLD_MAP.street.savedNpcs;
+      else { if (curLoc === 'street') WORLD_MAP.street.savedNpcs = npcs; npcs = WORLD_MAP[id].npcs; }
+      curLoc = id; player = { x: 0, z: 8 }; updHud();
     }
     function triggerAction() {
       const near = npcs.find(n => Math.hypot(n.x - player.x, n.z - player.z) < 5);
       if (near) {
-        openVnCard(`Диалог • ${near.name}`, `«${near.lines}»`, [
-          { label: 'Узнать подробности о пути дальше', fn: () => openVnCard(near.name, `«${near.lines || 'Путь через каменный тоннель открыт для тех, кто готов к переменам.'}»`, [{ label: 'Продолжить путь' }]) },
-          { label: 'Попрощаться и пойти к тоннелю' }
-        ]);
-      } else if (player.z < -22) {
-        openVnCard('Старый каменный тоннель', 'Из глубины арки тянет прохладным морским бризом и слышен шум прибоя. Перейти в следующую локацию?', [
-          { label: 'Войти в тоннель (К берегу моря)', fn: enterSeaLocation },
-          { label: 'Остаться на улочке' }
-        ]);
+        const opts = [{ label: 'Спросить о дальнейшем пути', fn: () => openVnCard(near.name, `«${near.lines || 'Иди вперёд и исследуй каждый поворот этой локации.'}»`, [{ label: 'Продолжить' }]) }];
+        if (near.item && !INV.includes(near.item)) opts.unshift({ label: `Взять предмет: ${near.item}`, fn: () => { INV.push(near.item); updHud(); openVnCard('Предмет получен', `В вашу сумку добавлен предмет: «${near.item}».`, [{ label: 'Отлично' }]); } });
+        if (near.name === 'Хранитель маяка' && INV.includes('Старинный ключ')) opts.unshift({ label: 'Передать Старинный ключ и зажечь маяк', fn: () => openVnCard('Квест главы выполнен!', 'Луч маяка прорезал закатное небо над морем. Первая глава 2.5D-истории успешно завершена!', [{ label: 'Вернуться в игру' }]) });
+        opts.push({ label: 'Завершить разговор' });
+        openVnCard(`Диалог • ${near.name}`, `«${near.lines}»`, opts);
+        return;
+      }
+      if (curLoc === 'street') {
+        if (player.x < -2.6 && player.z < 4) openVnCard('Дверь в Пекарню', 'Из приоткрытой двери тянет теплом и ароматом ванили.', [{ label: 'Зайти внутрь пекарни', fn: () => goLoc('bakery') }, { label: 'Остаться на улице' }]);
+        else if (player.x > 2.6 && player.z < -4) openVnCard('Вход в Переулок', 'Узкая тропинка уходит вглубь квартала.', [{ label: 'Свернуть в переулок', fn: () => goLoc('alley') }, { label: 'Остаться на улице' }]);
+        else if (player.z < -22) openVnCard('Старый каменный тоннель', 'За аркой слышен шум морского прибоя.', [{ label: 'Пройти к берегу моря', fn: () => goLoc('sea') }, { label: 'Остаться на улице' }]);
+        else openVnCard('Главная улочка', WORLD_MAP.street.exitHint, [{ label: 'Понятно' }]);
       } else {
-        openVnCard('Улочка на закате', 'Тёплый ветер с моря качает ветви сакуры. В конце улицы видна каменная арка тоннеля.', [{ label: 'Продолжить движение' }]);
+        openVnCard(WORLD_MAP[curLoc].title, `${WORLD_MAP[curLoc].exitHint} Вернуться обратно на главную улочку?`, [{ label: 'Выйти на главную улочку', fn: () => goLoc('street') }, { label: 'Остаться здесь' }]);
       }
     }
+
+
 
     const jz = document.getElementById('joy-zone'), js = document.getElementById('joy-stick');
     jz.addEventListener('touchmove', e => { const r = jz.getBoundingClientRect(), t = e.touches.item(0); const dx = Math.max(-35, Math.min(35, t.clientX - r.left - 55)), dy = Math.max(-35, Math.min(35, t.clientY - r.top - 55)); js.style.transform = `translate(${dx}px, ${dy}px)`; move = { x: dx / 35, z: dy / 35 }; }, { passive: true });

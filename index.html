@@ -79,19 +79,27 @@
         const g = c.getContext('2d'); g.drawImage(im, 0, 0);
         const w = c.width, h = c.height, d = g.getImageData(0, 0, w, h), p = d.data;
         const vis = new Uint8Array(w * h), q = [0, w - 1, (h - 1) * w, w * h - 1];
-        const isBg = idx => p[idx * 4] > 228 && p[idx * 4 + 1] > 228 && p[idx * 4 + 2] > 228;
+        const lum = idx => (p[idx * 4] + p[idx * 4 + 1] + p[idx * 4 + 2]) / 3;
         while (q.length) {
           const idx = q.pop();
-          if (idx < 0 || idx >= w * h || vis[idx] || !isBg(idx)) continue;
-          vis[idx] = 1; p[idx * 4 + 3] = 0;
+          if (idx < 0 || idx >= w * h || vis[idx] || lum(idx) < 205) continue;
+          vis[idx] = 1; p[idx * 4 + 3] = lum(idx) > 232 ? 0 : Math.round((232 - lum(idx)) * 6);
           const x = idx % w;
           if (x > 0) q.push(idx - 1); if (x < w - 1) q.push(idx + 1);
           q.push(idx - w, idx + w);
         }
-        g.putImageData(d, 0, 0); SPR[key] = c;
+        g.putImageData(d, 0, 0);
+        let x0 = w, y0 = h, x1 = 0, y1 = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (p[(y * w + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+        if (x1 > x0 && y1 > y0) {
+          const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+          out.getContext('2d').drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+          SPR[key] = out;
+        } else SPR[key] = c;
       };
-      im.src = src + '?v=2';
+      im.src = src + '?v=3';
     }
+
     loadCleanSprite('hero', 'hero.png', true);
     loadCleanSprite('npc1', 'npc1.png', true);
     loadCleanSprite('npc2', 'npc2.png', true);
@@ -184,8 +192,11 @@
           cx.fillStyle = isNight ? 'rgba(199,210,254,0.35)' : 'rgba(255,251,235,0.92)';
           cx.beginPath(); cx.arc(bx, c.y, c.r, 0, Math.PI * 2); cx.arc(bx + 36, c.y - 11, c.r * 0.86, 0, Math.PI * 2); cx.arc(bx + 68, c.y + 2, c.r * 0.72, 0, Math.PI * 2); cx.fill();
         });
+        cx.fillStyle = biome === 'cyber' ? '#1E1B4B' : (biome === 'winter' ? '#93C5FD' : '#A855F7');
+        cx.beginPath(); cx.moveTo(0, hy - 12); cx.lineTo(cv.width * 0.22, hy - 44); cx.lineTo(cv.width * 0.48, hy - 18); cx.lineTo(cv.width * 0.78, hy - 52); cx.lineTo(cv.width, hy - 20); cx.lineTo(cv.width, hy - 12); cx.fill();
         cx.fillStyle = isNight ? '#1E3A8A' : '#38BDF8'; cx.fillRect(0, hy - 14, cv.width, 14);
         cx.fillStyle = isNight ? 'rgba(199,210,254,0.3)' : 'rgba(254,240,138,0.7)'; cx.fillRect(sunX - 40, hy - 12, 80, 3);
+
         cx.strokeStyle = 'rgba(20,20,30,0.45)'; cx.lineWidth = 1.2;
         cx.beginPath(); cx.moveTo(0, hy * 0.32); cx.quadraticCurveTo(cv.width * 0.5, hy * 0.48, cv.width, hy * 0.28); cx.stroke();
 
@@ -237,10 +248,12 @@
           } else drawAnimeChar(cx, p.x, p.y, p.s, n.coat, n.hair, n.name, t, i);
         });
         if (SPR.hero) {
-          const bob = Math.sin(t * 0.005) * 3, hh = 135, hw = hh * (SPR.hero.width / SPR.hero.height);
-          cx.fillStyle = 'rgba(20,15,35,0.32)'; cx.beginPath(); cx.ellipse(cv.width / 2, cv.height * 0.82, hw * 0.3, 8, 0, 0, Math.PI * 2); cx.fill();
-          cx.drawImage(SPR.hero, cv.width / 2 - hw / 2, cv.height * 0.82 - hh + bob, hw, hh);
-        } else drawAnimeChar(cx, cv.width / 2, cv.height * 0.80, 46, '#FAF9F5', '#1E293B', 'Вы', t, 0);
+          const bob = Math.sin(t * 0.005) * 3, hh = Math.min(165, cv.height * 0.26), hw = hh * (SPR.hero.width / SPR.hero.height);
+          const gy = cv.height * 0.76;
+          cx.fillStyle = 'rgba(20,15,35,0.36)'; cx.beginPath(); cx.ellipse(cv.width / 2, gy, hw * 0.34, 9, 0, 0, Math.PI * 2); cx.fill();
+          cx.drawImage(SPR.hero, cv.width / 2 - hw / 2, gy - hh + bob, hw, hh);
+        } else drawAnimeChar(cx, cv.width / 2, cv.height * 0.76, 46, '#FAF9F5', '#1E293B', 'Вы', t, 0);
+
 
         petals.forEach(pt => {
           pt.y = (pt.y + (biome === 'cyber' ? pt.sp * 4 : pt.sp)) % cv.height;

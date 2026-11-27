@@ -124,7 +124,7 @@
       const petals = Array.from({ length: 28 }, (_, i) => ({ x: (i * 97) % innerWidth, y: (i * 53) % innerHeight, sp: 0.6 + (i % 4) * 0.3, ph: i }));
       const rawTxt = document.getElementById('book-text').value;
       const quotes = [...rawTxt.matchAll(/[«"]([^»"]{4,140})[»"]/g)].map(m => m[1]);
-      const names = [...new Set((rawTxt.match(/(?<=[а-яёa-z]\s+)[А-ЯЁ][а-яё]{2,14}/g) || []))].slice(0, 4);
+      const names = [...new Set((rawTxt.replace(/^[А-ЯЁ][а-яё]+|[.!?]\s+[А-ЯЁ][а-яё]+/g, '').match(/[А-ЯЁ][а-яё]{2,14}/g) || []))].slice(0, 4);
       const pos = [{ x: -3.2, z: -2, spr: 'npc1' }, { x: 3.3, z: -10, spr: 'npc2' }, { x: -2.2, z: -20, spr: 'npc1' }, { x: 2.8, z: -26, spr: 'npc2' }];
       npcs = (names.length ? names : ['Пекарь', 'Художник', 'Смотритель']).map((nm, idx) => ({
         name: nm, spr: pos[idx % 4].spr, coat: '#F59E0B', hair: '#1E3A8A', x: pos[idx % 4].x, z: pos[idx % 4].z,

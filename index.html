@@ -91,10 +91,11 @@
       const clouds = Array.from({ length: 7 }, (_, i) => ({ x: i * 160, y: 55 + (i % 3) * 38, r: 44 + (i % 4) * 14, sp: 0.18 + (i % 3) * 0.08 }));
       const petals = Array.from({ length: 28 }, (_, i) => ({ x: (i * 97) % innerWidth, y: (i * 53) % innerHeight, sp: 0.6 + (i % 4) * 0.3, ph: i }));
       npcs = [
-        { name: 'Пекарь', coat: '#F59E0B', hair: '#78350F', x: -3.2, z: -2, lines: ['Свежие булочки с корицей! Запах на всю улочку стоит.', 'На закате море у нашего холма особенно красивое, правда?'] },
-        { name: 'Художник', coat: '#38BDF8', hair: '#1E3A8A', x: 3.3, z: -10, lines: ['Посмотри на эти облака — ни одна краска не передаст такой золотой свет!', 'Говорят, за старым каменным тоннелем начинается дорога к летнему лагерю.'] },
-        { name: 'Смотритель', coat: '#10B981', hair: '#334155', x: -2.0, z: -22, lines: ['Поезд на закатную станцию отправляется через пять минут.', 'Если готов к приключению — проходи через каменную арку тоннеля!'] }
+        { name: 'Пекарь', spr: 'npc1', coat: '#F59E0B', hair: '#78350F', x: -3.2, z: -2, lines: ['Свежие булочки с корицей! Запах на всю улочку стоит.', 'На закате море у нашего холма особенно красивое, правда?'] },
+        { name: 'Художник', spr: 'npc2', coat: '#38BDF8', hair: '#1E3A8A', x: 3.3, z: -10, lines: ['Посмотри на эти облака — ни одна краска не передаст такой золотой свет!', 'Говорят, за старым каменным тоннелем начинается дорога к летнему лагерю.'] },
+        { name: 'Смотритель', spr: 'npc1', coat: '#10B981', hair: '#334155', x: -2.0, z: -22, lines: ['Поезд на закатную станцию отправляется через пять минут.', 'Если готов к приключению — проходи через каменную арку тоннеля!'] }
       ];
+
       function proj(wx, wy, wz) {
         const dz = (player.z - wz) + 5; if (dz <= 0.4) return null;
         const sc = (cv.height * 0.65) / dz;
@@ -152,8 +153,29 @@
 
         const tun = proj(0, 0, -28);
         if (tun) { cx.strokeStyle = '#57534E'; cx.lineWidth = Math.max(6, tun.s * 0.9); cx.beginPath(); cx.arc(tun.x, tun.y, tun.s * 4.8, Math.PI, 0); cx.stroke(); }
-        npcs.slice().sort((a, b) => a.z - b.z).forEach((n, i) => { const p = proj(n.x, 0, n.z); if (p) drawAnimeChar(cx, p.x, p.y, p.s, n.coat, n.hair, n.name, t, i); });
-        drawAnimeChar(cx, cv.width / 2, cv.height * 0.80, 46, '#FAF9F5', '#1E293B', 'Вы', t, 0);
+        if (SPR.tower) {
+          const tw = Math.min(cv.width * 0.42, 220), th = tw * (SPR.tower.height / SPR.tower.width);
+          cx.globalAlpha = isNight ? 0.55 : 0.88;
+          cx.drawImage(SPR.tower, cv.width * 0.5 - tw * 0.5, hy - th + 6, tw, th);
+          cx.globalAlpha = 1;
+        }
+        npcs.slice().sort((a, b) => a.z - b.z).forEach((n, i) => {
+          const p = proj(n.x, 0, n.z); if (!p) return;
+          const sp = SPR[n.spr];
+          if (sp) {
+            const bob = Math.sin(t * 0.004 + i) * p.s * 0.05;
+            const h = p.s * 2.3, w = h * (sp.width / sp.height);
+            cx.fillStyle = 'rgba(20,15,35,0.28)'; cx.beginPath(); cx.ellipse(p.x, p.y, w * 0.32, p.s * 0.14, 0, 0, Math.PI * 2); cx.fill();
+            cx.drawImage(sp, p.x - w / 2, p.y - h + bob, w, h);
+            cx.fillStyle = '#FFF'; cx.font = 'bold ' + Math.max(11, Math.min(15, p.s * 0.34)) + 'px system-ui'; cx.textAlign = 'center'; cx.fillText(n.name, p.x, p.y - h - 6 + bob);
+          } else drawAnimeChar(cx, p.x, p.y, p.s, n.coat, n.hair, n.name, t, i);
+        });
+        if (SPR.hero) {
+          const bob = Math.sin(t * 0.005) * 3, hh = 135, hw = hh * (SPR.hero.width / SPR.hero.height);
+          cx.fillStyle = 'rgba(20,15,35,0.32)'; cx.beginPath(); cx.ellipse(cv.width / 2, cv.height * 0.82, hw * 0.3, 8, 0, 0, Math.PI * 2); cx.fill();
+          cx.drawImage(SPR.hero, cv.width / 2 - hw / 2, cv.height * 0.82 - hh + bob, hw, hh);
+        } else drawAnimeChar(cx, cv.width / 2, cv.height * 0.80, 46, '#FAF9F5', '#1E293B', 'Вы', t, 0);
+
         petals.forEach(pt => {
           pt.y = (pt.y + pt.sp) % cv.height; pt.x += Math.sin(t * 0.002 + pt.ph) * 0.6;
           cx.fillStyle = isNight ? 'rgba(253,224,71,0.75)' : 'rgba(251,207,232,0.85)'; cx.beginPath(); cx.ellipse(pt.x, pt.y, 4, 2.5, pt.ph, 0, Math.PI * 2); cx.fill();

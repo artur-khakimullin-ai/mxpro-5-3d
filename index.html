@@ -28,13 +28,25 @@
 <body>
   <div id="ui-book">
     <div class="brand">MXPro 5.0 • Anime 3D World Engine</div>
-    <h1>Синтез уютного 3D-мира из текста</h1>
-    <div class="sub">Загрузите главу истории — движок построит закатное небо Синкая, облака, улочку и оживит персонажей.</div>
-    <textarea id="book-text">Тёплый летний закат над тихим городком у моря. В воздухе кружатся розовые лепестки сакуры, а по небу плывут золотистые кучевые облака. Главный герой идёт по уютной улочке мимо пекарни и цветущих деревьев к старому каменному тоннелю у холма. У пекарни стоит Пекарь, у фонаря — Мечтательный Художник, а у входа в тоннель дежурит Смотритель станции.</textarea>
+    <h1>Сценарный промпт 3D-мира</h1>
+    <div class="sub">Опишите сцену без «воды» (до 1 000 знаков): погода, место, имена героев и их фразы в «кавычках».</div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+      <button class="pill" onclick="setPreset(0)">🌅 Закат у моря</button>
+      <button class="pill" onclick="setPreset(1)">❄️ Зимний лес</button>
+      <button class="pill" onclick="setPreset(2)">🌃 Ночной неон</button>
+    </div>
+    <textarea id="book-text" maxlength="1000" oninput="updCnt()">Тёплый летний закат над тихим городком у моря...</textarea>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#5E5D59;margin:-6px 2px 10px;">
+      <span id="char-cnt">0 / 1 000 знаков</span>
+      <span style="color:#D97757;cursor:pointer;font-weight:700;" onclick="clearPrompt()">Очистить</span>
+    </div>
     <div class="row">
       <button class="btn-sec" onclick="document.getElementById('file-txt').click()">📄 Файл .txt</button>
       <button class="btn-main" onclick="buildWorld()">Собрать 3D-мир →</button>
     </div>
+    <input type="file" id="file-txt" accept=".txt" style="display:none" onchange="loadTxtFile(event)" />
+  </div>
+
     <input type="file" id="file-txt" accept=".txt" style="display:none" onchange="loadTxtFile(event)" />
   </div>
   <div id="ui-world">
@@ -77,8 +89,18 @@
     loadCleanSprite('tree', 'tree.png', true);
     loadCleanSprite('tower', 'tower.png', false);
 
-    function loadTxtFile(e) { const f = e.target.files.item(0); if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('book-text').value = r.result.slice(0, 6000); }; r.readAsText(f); }
+    const PRESETS = [
+      'Тёплый летний закат у моря. По улочке кружатся лепестки сакуры. Пекарь Артур у пекарни говорит: «Свежие булочки с корицей уже готовы!». Художник Алиса у фонаря улыбается: «Какой золотой свет над заливом!».',
+      'Морозный зимний вечер у старой станции. Падает пушистый снег. Смотритель Марк у тоннеля предупреждает: «Тропа заметена, держитесь ближе к огням!». Путешественник Елена шепчет: «Ключ от ворот спрятан у старой ели».',
+      'Ночной неоновый проспект после дождя. В воздухе летят золотые искры. Детектив Виктор у шлюза сообщает: «Центральный банк взломан, периметр перекрыт!». Информатор Кира тихо говорит: «Через старый тоннель можно пройти без досмотра».'
+    ];
+    function updCnt() { const el = document.getElementById('book-text'); document.getElementById('char-cnt').textContent = `${el.value.length} / 1 000 знаков`; }
+    function clearPrompt() { document.getElementById('book-text').value = ''; updCnt(); }
+    function setPreset(i) { document.getElementById('book-text').value = PRESETS[i]; updCnt(); }
+    setTimeout(updCnt, 50);
+    function loadTxtFile(e) { const f = e.target.files.item(0); if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('book-text').value = r.result.slice(0, 1000); updCnt(); }; r.readAsText(f); }
     function backToBook() { if (animId) cancelAnimationFrame(animId); document.getElementById('ui-world').style.display = 'none'; document.getElementById('ui-book').style.display = 'flex'; }
+
 
     function drawAnimeChar(cx, x, y, s, coatCol, hairCol, name, t, phase) {
       const bob = Math.sin(t * 0.005 + phase) * s * 0.06;
@@ -100,11 +122,15 @@
       player = { x: 0, z: 8 };
       const clouds = Array.from({ length: 7 }, (_, i) => ({ x: i * 160, y: 55 + (i % 3) * 38, r: 44 + (i % 4) * 14, sp: 0.18 + (i % 3) * 0.08 }));
       const petals = Array.from({ length: 28 }, (_, i) => ({ x: (i * 97) % innerWidth, y: (i * 53) % innerHeight, sp: 0.6 + (i % 4) * 0.3, ph: i }));
-      npcs = [
-        { name: 'Пекарь', spr: 'npc1', coat: '#F59E0B', hair: '#78350F', x: -3.2, z: -2, lines: ['Свежие булочки с корицей! Запах на всю улочку стоит.', 'На закате море у нашего холма особенно красивое, правда?'] },
-        { name: 'Художник', spr: 'npc2', coat: '#38BDF8', hair: '#1E3A8A', x: 3.3, z: -10, lines: ['Посмотри на эти облака — ни одна краска не передаст такой золотой свет!', 'Говорят, за старым каменным тоннелем начинается дорога к летнему лагерю.'] },
-        { name: 'Смотритель', spr: 'npc1', coat: '#10B981', hair: '#334155', x: -2.0, z: -22, lines: ['Поезд на закатную станцию отправляется через пять минут.', 'Если готов к приключению — проходи через каменную арку тоннеля!'] }
-      ];
+      const rawTxt = document.getElementById('book-text').value;
+      const quotes = [...rawTxt.matchAll(/[«"]([^»"]{4,140})[»"]/g)].map(m => m[1]);
+      const names = [...new Set((rawTxt.match(/(?<=[а-яёa-z]\s+)[А-ЯЁ][а-яё]{2,14}/g) || []))].slice(0, 4);
+      const pos = [{ x: -3.2, z: -2, spr: 'npc1' }, { x: 3.3, z: -10, spr: 'npc2' }, { x: -2.2, z: -20, spr: 'npc1' }, { x: 2.8, z: -26, spr: 'npc2' }];
+      npcs = (names.length ? names : ['Пекарь', 'Художник', 'Смотритель']).map((nm, idx) => ({
+        name: nm, spr: pos[idx % 4].spr, coat: '#F59E0B', hair: '#1E3A8A', x: pos[idx % 4].x, z: pos[idx % 4].z,
+        lines: [quotes[idx] || `${nm} внимательно осматривает улицу и ждёт развития событий.`, 'Впереди у старого тоннеля начинается главная развилка этой главы.']
+      }));
+
 
       function proj(wx, wy, wz) {
         const dz = (player.z - wz) + 5; if (dz <= 0.4) return null;

@@ -55,18 +55,28 @@
         if (!cutBg) { SPR[key] = im; return; }
         const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
         const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-        const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
-        for (let i = 0; i < p.length; i += 4) {
-          if (p[i] > 235 && p[i + 1] > 235 && p[i + 2] > 235) p[i + 3] = 0;
+        const w = c.width, h = c.height, d = g.getImageData(0, 0, w, h), p = d.data;
+        const vis = new Uint8Array(w * h), q = [0, w - 1, (h - 1) * w, w * h - 1];
+        const isBg = idx => p[idx * 4] > 228 && p[idx * 4 + 1] > 228 && p[idx * 4 + 2] > 228;
+        while (q.length) {
+          const idx = q.pop();
+          if (idx < 0 || idx >= w * h || vis[idx] || !isBg(idx)) continue;
+          vis[idx] = 1; p[idx * 4 + 3] = 0;
+          const x = idx % w;
+          if (x > 0) q.push(idx - 1); if (x < w - 1) q.push(idx + 1);
+          q.push(idx - w, idx + w);
         }
         g.putImageData(d, 0, 0); SPR[key] = c;
       };
-      im.src = src + '?v=1';
+      im.src = src + '?v=2';
     }
     loadCleanSprite('hero', 'hero.png', true);
     loadCleanSprite('npc1', 'npc1.png', true);
     loadCleanSprite('npc2', 'npc2.png', true);
+    loadCleanSprite('house', 'house.png', true);
+    loadCleanSprite('tree', 'tree.png', true);
     loadCleanSprite('tower', 'tower.png', false);
+
     function loadTxtFile(e) { const f = e.target.files.item(0); if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('book-text').value = r.result.slice(0, 6000); }; r.readAsText(f); }
     function backToBook() { if (animId) cancelAnimationFrame(animId); document.getElementById('ui-world').style.display = 'none'; document.getElementById('ui-book').style.display = 'flex'; }
 
